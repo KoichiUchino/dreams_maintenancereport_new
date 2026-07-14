@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DREAMS 修理評価レポート</title>
+  <style>
+    :root {
+      --bg: #f6f1e8;
+      --panel: rgba(255, 252, 246, 0.94);
+      --panel-strong: #fffdf8;
+      --text: #1c2430;
+      --muted: #667085;
+      --line: #ddd3c4;
+      --accent: #0e5f55;
+      --accent-strong: #0a4b44;
+      --accent-soft: #e4f3ee;
+      --warm: #b7791f;
+      --danger: #b42318;
+      --shadow: 0 18px 40px rgba(28, 36, 48, 0.11);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Yu Gothic UI", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 10% 15%, rgba(14, 95, 85, 0.16), transparent 24%),
+        radial-gradient(circle at 90% 10%, rgba(183, 121, 31, 0.12), transparent 22%),
+        linear-gradient(145deg, #efe6d8 0%, #f7f3eb 42%, #ede4d4 100%);
+      padding: 24px;
+    }
+
+    .shell {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      align-items: end;
+      margin-bottom: 22px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(255, 253, 248, 0.82);
+      border: 1px solid rgba(14, 95, 85, 0.18);
+      color: var(--accent-strong);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    h1 {
+      margin: 12px 0 8px;
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.05;
+      letter-spacing: 0.02em;
+    }
+
+    .lead {
+      margin: 0;
+      max-width: 680px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .badge {
+      align-self: start;
+      min-width: 220px;
+      padding: 18px;
+      border-radius: 24px;
+      background: rgba(28, 36, 48, 0.9);
+      color: #fff;
+      box-shadow: var(--shadow);
+    }
+
+    .badge-label {
+      display: block;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.74;
+      margin-bottom: 8px;
+    }
+
+    .badge strong {
+      display: block;
+      font-size: 1.7rem;
+      margin-bottom: 10px;
+    }
+
+    .badge p {
+      margin: 0;
+      color: rgba(255, 255, 255, 0.8);
+      line-height: 1.6;
+      font-size: 0.92rem;
+    }
+
+    .screen {
+      background: var(--panel);
+      border: 1px solid rgba(221, 211, 196, 0.9);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      backdrop-filter: blur(8px);
+    }
+
+    .screen[hidden] {
+      display: none;
+    }
+
+    .screen-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      align-items: center;
+      padding: 28px 30px 20px;
+      border-bottom: 1px solid rgba(221, 211, 196, 0.9);
+    }
+
+    .screen-title {
+      margin: 0;
+      font-size: 1.45rem;
+    }
+
+    .screen-note {
+      margin: 6px 0 0;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .form-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+      gap: 24px;
+      padding: 26px 30px 30px;
+    }
+
+    .panel {
+      background: var(--panel-strong);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 22px;
+    }
+
+    .panel h3 {
+      margin: 0 0 18px;
+      font-size: 1.08rem;
+    }
+
+    .criteria-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .criteria-item {
+      padding: 16px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, #fffdf8 0%, #faf5ed 100%);
+    }
+
+    .criteria-item legend {
+      padding: 0;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .grade-options {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .grade-options label {
+      position: relative;
+      display: block;
+      cursor: pointer;
+    }
+
+    .grade-options input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .grade-chip {
+      display: grid;
+      place-items: center;
+      gap: 2px;
+      min-height: 68px;
+      border-radius: 16px;
+      border: 1px solid #d9d0c2;
+      background: #fff;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+      font-weight: 700;
+    }
+
+    .grade-chip small {
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .grade-options input:checked + .grade-chip {
+      background: var(--accent-soft);
+      border-color: rgba(14, 95, 85, 0.5);
+      box-shadow: inset 0 0 0 1px rgba(14, 95, 85, 0.18);
+      transform: translateY(-1px);
+    }
+
+    .upload-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .upload-card {
+      padding: 18px;
+      border-radius: 20px;
+      border: 1px dashed #cbbda7;
+      background: linear-gradient(180deg, #fffdfa 0%, #f6efe4 100%);
+    }
+
+    .upload-card h4 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .upload-card p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    .upload-card input[type="file"] {
+      width: 100%;
+      font: inherit;
+    }
+
+    .preview {
+      margin-top: 14px;
+      display: none;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: #fff;
+      aspect-ratio: 4 / 3;
+    }
+
+    .preview.visible {
+      display: block;
+    }
+
+    .preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      padding: 0 30px 30px;
+    }
+
+    .error {
+      min-height: 1.4em;
+      color: var(--danger);
+      font-weight: 700;
+    }
+
+    button {
+      appearance: none;
+      border: 0;
+      cursor: pointer;
+      font: inherit;
+      border-radius: 999px;
+      padding: 13px 20px;
+      font-weight: 700;
+      transition: transform 0.14s ease, filter 0.14s ease, background 0.14s ease;
+    }
+
+    button:hover {
+      filter: brightness(0.98);
+      transform: translateY(-1px);
+    }
+
+    .primary-button {
+      background: var(--accent);
+      color: #fff;
+      min-width: 180px;
+    }
+
+    .secondary-button {
+      background: #fff;
+      color: var(--accent-strong);
+      border: 1px solid rgba(14, 95, 85, 0.22);
+    }
+
+    .result-layout {
+      padding: 26px 30px 30px;
+      display: grid;
+      gap: 22px;
+    }
+
+    .result-summary {
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .overall-card {
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      border-radius: 24px;
+      border: 1px solid rgba(14, 95, 85, 0.18);
+      background: linear-gradient(160deg, #ffffff 0%, #eff8f5 100%);
+    }
+
+    .overall-card span {
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .overall-grade {
+      width: 130px;
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      border-radius: 26px;
+      background: #fff;
+      border: 2px solid rgba(14, 95, 85, 0.3);
+      font-size: 4rem;
+      font-weight: 800;
+      color: var(--accent-strong);
+      box-shadow: inset 0 0 0 8px rgba(14, 95, 85, 0.06);
+    }
+
+    .comment-card {
+      border-radius: 24px;
+      padding: 24px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, #fffefa 0%, #f8f2e9 100%);
+    }
+
+    .comment-card h3 {
+      margin: 0 0 12px;
+      font-size: 1.02rem;
+    }
+
+    .comment-card p {
+      margin: 0;
+      line-height: 1.9;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: 22px;
+    }
+
+    .score-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .score-table th,
+    .score-table td {
+      padding: 12px 8px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+    }
+
+    .score-table th {
+      color: var(--muted);
+      font-size: 0.86rem;
+      letter-spacing: 0.04em;
+    }
+
+    .score-table td:last-child {
+      width: 64px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--accent-strong);
+      text-align: center;
+    }
+
+    .photos-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .photo-card {
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .photo-label {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
+      font-weight: 700;
+      text-align: center;
+      background: #faf6ef;
+    }
+
+    .photo-card img {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      display: block;
+      background: #f3ede3;
+    }
+
+    .result-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    @media (max-width: 960px) {
+      .hero,
+      .screen-header,
+      .form-layout,
+      .result-summary,
+      .result-grid {
+        grid-template-columns: 1fr;
+        display: grid;
+      }
+
+      .badge {
+        min-width: 0;
+      }
+
+      .actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+
+    @media (max-width: 720px) {
+      body {
+        padding: 14px;
+      }
+
+      .screen-header,
+      .form-layout,
+      .actions,
+      .result-layout {
+        padding-left: 18px;
+        padding-right: 18px;
+      }
+
+      .grade-options,
+      .photos-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .grade-options label:last-child {
+        grid-column: span 2;
+      }
+
+      .overall-grade {
+        width: 110px;
+        font-size: 3.1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">DREAMS 修理システム</div>
+        <h1>修理評価レポート</h1>
+        <p class="lead">5項目の状態評価と修理前後の写真を入力すると、その場で総合評価とコメントを表示します。保存は行わず、この画面内だけで完結する最小構成です。</p>
+      </div>
+      <aside class="badge">
+        <span class="badge-label">Evaluation Rule</span>
+        <strong>A=5 / B=4 / C=3 / D=2 / E=1</strong>
+        <p>5項目の平均点を四捨五入し、総合評価をA〜Eで算出します。</p>
+      </aside>
+    </section>
+
+    <section id="inputScreen" class="screen">
+      <header class="screen-header">
+        <div>
+          <h2 class="screen-title">入力画面</h2>
+          <p class="screen-note">各項目をA〜Eで選択し、修理前写真と修理後写真を1枚ずつ指定してください。</p>
+        </div>
+      </header>
+
+      <form id="evaluationForm">
+        <div class="form-layout">
+          <section class="panel">
+            <h3>評価項目</h3>
+            <div class="criteria-list" id="criteriaList"></div>
+          </section>
+
+          <section class="panel">
+            <h3>写真アップロード</h3>
+            <div class="upload-grid">
+              <div class="upload-card">
+                <h4>修理前</h4>
+                <p>Beforeとして表示する写真を1枚選択してください。</p>
+                <input id="beforeImage" name="beforeImage" type="file" accept="image/*" required>
+                <div id="beforePreview" class="preview" aria-live="polite">
+                  <img id="beforePreviewImage" alt="修理前プレビュー">
+                </div>
+              </div>
+
+              <div class="upload-card">
+                <h4>修理後</h4>
+                <p>Afterとして表示する写真を1枚選択してください。</p>
+                <input id="afterImage" name="afterImage" type="file" accept="image/*" required>
+                <div id="afterPreview" class="preview" aria-live="polite">
+                  <img id="afterPreviewImage" alt="修理後プレビュー">
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="actions">
+          <div id="formError" class="error" aria-live="assertive"></div>
+          <button class="primary-button" type="submit">結果を見る</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="resultScreen" class="screen" hidden>
+      <header class="screen-header">
+        <div>
+          <h2 class="screen-title">結果画面</h2>
+          <p class="screen-note">入力内容から算出した総合評価とコメントを表示します。</p>
+        </div>
+      </header>
+
+      <div class="result-layout">
+        <section class="result-summary">
+          <div class="overall-card">
+            <span>総合評価</span>
+            <div id="overallGrade" class="overall-grade">A</div>
+          </div>
+
+          <div class="comment-card">
+            <h3>コメント</h3>
+            <p id="overallComment"></p>
+          </div>
+        </section>
+
+        <section class="result-grid">
+          <div class="panel">
+            <h3>各部位の評価</h3>
+            <table class="score-table">
+              <thead>
+                <tr>
+                  <th>部位</th>
+                  <th>評価</th>
+                </tr>
+              </thead>
+              <tbody id="resultTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="panel">
+            <h3>Before / After</h3>
+            <div class="photos-grid">
+              <div class="photo-card">
+                <div class="photo-label">Before</div>
+                <img id="resultBeforeImage" alt="修理前写真">
+              </div>
+              <div class="photo-card">
+                <div class="photo-label">After</div>
+                <img id="resultAfterImage" alt="修理後写真">
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="result-actions">
+          <button id="backButton" class="secondary-button" type="button">入力に戻る</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const criteria = [
+      { key: "levelWind", label: "レベルワインド部" },
+      { key: "spool", label: "スプール部" },
+      { key: "handleDrive", label: "ハンドル側駆動部" },
+      { key: "oppositeHandleDrive", label: "ハンドル逆側駆動部" },
+      { key: "clutch", label: "内部クラッチ部" }
+    ];
+
+    const gradeMeta = {
+      A: { score: 5, hint: "優良" },
+      B: { score: 4, hint: "良好" },
+      C: { score: 3, hint: "普通" },
+      D: { score: 2, hint: "要注意" },
+      E: { score: 1, hint: "不可" }
+    };
+
+    const comments = {
+      A: "お預かり品は、非常に良好な状態でした。引き続き現状のお手入れを続けていただき、1年毎のオーバーホールをお勧めいたします。オイルチェックのご利用もご検討くださいませ。",
+      B: "お預かり品は、比較的良好な状態でした。グリスの乳化やグリス切れが見受けられましたので、1年毎のオーバーホールのほか、オイルチェックのご利用もお勧めいたします。",
+      C: "お預かり品は、軽度の塩分や汚れの残留がございました。下記URLの洗浄動画を参考にしていただき、日頃のお手入れと共に半年～1年毎のオーバーホールをお勧めいたします。",
+      D: "お預かり品は、塩分の残留・固着、汚れや錆の付着がございました。ご使用後は洗浄していただき、半年～1年毎のオーバーホールをご検討ください。早めのサイクルが効果的です。",
+      E: "お預かり品は、著しい塩分の残留・固着、汚れの堆積、錆の発生がございました。各部への負担も増加し、結果として部品交換が増えて高額修理となる事がほとんどです。"
+    };
+
+    const scoreToGrade = { 5: "A", 4: "B", 3: "C", 2: "D", 1: "E" };
+
+    const criteriaList = document.getElementById("criteriaList");
+    const evaluationForm = document.getElementById("evaluationForm");
+    const inputScreen = document.getElementById("inputScreen");
+    const resultScreen = document.getElementById("resultScreen");
+    const formError = document.getElementById("formError");
+    const overallGrade = document.getElementById("overallGrade");
+    const overallComment = document.getElementById("overallComment");
+    const resultTableBody = document.getElementById("resultTableBody");
+    const backButton = document.getElementById("backButton");
+
+    const beforeInput = document.getElementById("beforeImage");
+    const afterInput = document.getElementById("afterImage");
+    const beforePreview = document.getElementById("beforePreview");
+    const afterPreview = document.getElementById("afterPreview");
+    const beforePreviewImage = document.getElementById("beforePreviewImage");
+    const afterPreviewImage = document.getElementById("afterPreviewImage");
+    const resultBeforeImage = document.getElementById("resultBeforeImage");
+    const resultAfterImage = document.getElementById("resultAfterImage");
+
+    let beforeObjectUrl = "";
+    let afterObjectUrl = "";
+
+    renderCriteria();
+
+    function renderCriteria() {
+      criteriaList.innerHTML = criteria.map((item) => `
+        <fieldset class="criteria-item">
+          <legend>${item.label}</legend>
+          <div class="grade-options">
+            ${Object.entries(gradeMeta).map(([grade, meta]) => `
+              <label>
+                <input type="radio" name="${item.key}" value="${grade}" required>
+                <span class="grade-chip">${grade}<small>${meta.hint}</small></span>
+              </label>
+            `).join("")}
+          </div>
+        </fieldset>
+      `).join("");
+    }
+
+    function revokeUrl(url) {
+      if (url) {
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    function updatePreview(input, previewWrapper, previewImage, currentUrlKey) {
+      const [file] = input.files || [];
+      revokeUrl(currentUrlKey === "before" ? beforeObjectUrl : afterObjectUrl);
+
+      if (!file) {
+        previewWrapper.classList.remove("visible");
+        previewImage.removeAttribute("src");
+        if (currentUrlKey === "before") {
+          beforeObjectUrl = "";
+        } else {
+          afterObjectUrl = "";
+        }
+        return;
+      }
+
+      const objectUrl = URL.createObjectURL(file);
+      previewImage.src = objectUrl;
+      previewWrapper.classList.add("visible");
+
+      if (currentUrlKey === "before") {
+        beforeObjectUrl = objectUrl;
+      } else {
+        afterObjectUrl = objectUrl;
+      }
+    }
+
+    function collectGrades() {
+      return criteria.map((item) => {
+        const checked = evaluationForm.querySelector(`input[name="${item.key}"]:checked`);
+        return {
+          label: item.label,
+          grade: checked ? checked.value : ""
+        };
+      });
+    }
+
+    function calculateOverall(grades) {
+      const total = grades.reduce((sum, item) => sum + gradeMeta[item.grade].score, 0);
+      const average = Math.round(total / grades.length);
+      return scoreToGrade[average];
+    }
+
+    function showResult(grades) {
+      const overall = calculateOverall(grades);
+      overallGrade.textContent = overall;
+      overallComment.textContent = comments[overall];
+      resultTableBody.innerHTML = grades.map((item) => `
+        <tr>
+          <td>${item.label}</td>
+          <td>${item.grade}</td>
+        </tr>
+      `).join("");
+
+      resultBeforeImage.src = beforeObjectUrl;
+      resultAfterImage.src = afterObjectUrl;
+
+      inputScreen.hidden = true;
+      resultScreen.hidden = false;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    beforeInput.addEventListener("change", () => {
+      updatePreview(beforeInput, beforePreview, beforePreviewImage, "before");
+    });
+
+    afterInput.addEventListener("change", () => {
+      updatePreview(afterInput, afterPreview, afterPreviewImage, "after");
+    });
+
+    evaluationForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      formError.textContent = "";
+
+      const grades = collectGrades();
+      const hasMissingGrade = grades.some((item) => !item.grade);
+      if (hasMissingGrade) {
+        formError.textContent = "5項目すべての評価を選択してください。";
+        return;
+      }
+
+      if (!beforeInput.files || beforeInput.files.length === 0) {
+        formError.textContent = "修理前写真を選択してください。";
+        return;
+      }
+
+      if (!afterInput.files || afterInput.files.length === 0) {
+        formError.textContent = "修理後写真を選択してください。";
+        return;
+      }
+
+      showResult(grades);
+    });
+
+    backButton.addEventListener("click", () => {
+      resultScreen.hidden = true;
+      inputScreen.hidden = false;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    window.addEventListener("beforeunload", () => {
+      revokeUrl(beforeObjectUrl);
+      revokeUrl(afterObjectUrl);
+    });
+  </script>
+</body>
+</html>
